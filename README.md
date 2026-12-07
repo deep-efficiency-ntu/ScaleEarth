@@ -9,30 +9,90 @@
 <p align="center"><b>Gated Low-Rank Adaptation for Remote Sensing VLMs</b></p>
 
 <p align="center">
-  Song Zhang<sup>*</sup> · <a href="https://github.com/ForeverBlue816">Yanlong Chen</a><sup>*</sup> · Yining Chen · Xiaowei Zhang · Yawei Li<br>
-  <sub><sup>*</sup> Equal contribution</sub>
+  Song Zhang<sup>*</sup> · <a href="https://github.com/ForeverBlue816">Yanlong Chen</a><sup>*†</sup> · Yining Chen · Xiaowei Zhang · Yawei Li<sup>†</sup><br>
+  <sub><sup>*</sup> Equal contribution &nbsp;·&nbsp; <sup>†</sup> Corresponding authors</sub>
 </p>
 
 <p align="center">
   <a href="https://arxiv.org/abs/2605.07562"><img alt="arXiv 2605.07562" src="https://img.shields.io/badge/arXiv-2605.07562-B31B1B?logo=arxiv&logoColor=white"></a>
   <a href="https://huggingface.co/ForeverBlue/ScaleEarth"><img alt="Model" src="https://img.shields.io/badge/Model-ForeverBlue%2FScaleEarth-2F9BD6?logo=huggingface&logoColor=white"></a>
   <a href="https://huggingface.co/datasets/ForeverBlue/GeoScale-VQA"><img alt="Dataset" src="https://img.shields.io/badge/Dataset-GeoScale--VQA-A5DC69?logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/collections/ForeverBlue/scaleearth-6b1634db069e2e5599b3142c"><img alt="Collection" src="https://img.shields.io/badge/Collection-ScaleEarth-FFD21E?logo=huggingface&logoColor=white"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/License-MIT-lightgrey"></a>
 </p>
 
 <p align="center">
-  <a href="#model">Model</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#demo">Demo</a> ·
+  <a href="docs/TUTORIAL.md">Tutorial</a> ·
+  <a href="#method">Method</a> ·
   <a href="#results">Results</a> ·
   <a href="#data">Data</a> ·
   <a href="#training">Training</a> ·
-  <a href="#inference">Inference</a> ·
-  <a href="#citation">Citation</a>
+  <a href="#citation">Citation</a> ·
+  <a href="#contact">Contact</a>
 </p>
 
----
+<p align="center"><img src="assets/paradigms.png" alt="Three ways to handle resolution in remote sensing VLMs" width="100%"></p>
 
-Remote sensing imagery spans ground sampling distances (GSD) from centimetres to tens of metres.
-ScaleEarth conditions a single LoRA on the continuous scalar `s = log10(GSD)` instead of ignoring
-GSD or pasting it into the prompt:
+Remote sensing imagery spans ground sampling distances (GSD) from centimetres to tens of metres. A general VLM ignores
+the GSD, and writing it into the prompt changes no parameter. **ScaleEarth** conditions a single LoRA on the continuous
+scalar `s = log10(GSD)`, and estimates `s` from the image when the metadata is missing.
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><h3>59.4</h3><sub>XLRS-Bench<br>average over 13 sub-tasks</sub></td>
+    <td align="center" width="25%"><h3>40.71</h3><sub>OmniEarth-Bench<br>mean over seven spheres</sub></td>
+    <td align="center" width="25%"><h3>1.49 M</h3><sub>QA pairs in GeoScale-VQA<br>each with its GSD</sub></td>
+    <td align="center" width="25%"><h3>1 adapter</h3><sub>for 0.1 m aerial to 10 m satellite<br>with or without metadata</sub></td>
+  </tr>
+</table>
+
+## Quick start
+
+```bash
+git clone https://github.com/deep-efficiency-ntu/ScaleEarth.git && cd ScaleEarth
+conda create -n scaleearth python=3.11 && conda activate scaleearth
+pip install torch torchvision            # pick the wheel that matches your CUDA
+pip install -r requirements.txt && pip install -e . --no-deps
+
+hf download ForeverBlue/ScaleEarth --local-dir ckpt        # the official model
+python -m scaleearth.infer --base_model ckpt --adapter ckpt/adapter \
+    --image assets/demo/residential_0.15m.png --question "How many residential buildings are visible?"
+```
+
+Requires `transformers >= 4.57` (Qwen3-VL support). `flash-attn` is optional; without it the model uses PyTorch SDPA
+attention. The [tutorial](docs/TUTORIAL.md) walks through inference, the Python API, the GSD sweep and training on your own data.
+
+## Demo
+
+`python examples/demo.py --base_model ckpt --adapter ckpt/adapter` asks the official model about four images at two scales.
+No GSD is given; each caption shows the estimate of SSE-U next to the GSD of the sensor.
+
+<table>
+  <tr>
+    <td align="center" width="230"><img src="assets/demo/residential_0.15m.png" width="210"><br><sub>Aerial image, 0.15 m<br>estimated by SSE-U: 0.21 m</sub></td>
+    <td><b>Q:</b> Is there a residential building?<br><b>A:</b> yes<br><br><b>Q:</b> How many residential buildings are visible?<br><b>A:</b> 13<br><br><b>Q:</b> Describe this image in one sentence.<br><b>A:</b> A medium residential area with houses arranged neatly and some roads go through this area .</td>
+  </tr>
+  <tr>
+    <td align="center" width="230"><img src="assets/demo/parking_0.15m.png" width="210"><br><sub>Aerial image, 0.15 m<br>estimated by SSE-U: 0.24 m</sub></td>
+    <td><b>Q:</b> Is a parking lot present?<br><b>A:</b> yes<br><br><b>Q:</b> What is next to the parking lot?<br><b>A:</b> a road with many cars on it</td>
+  </tr>
+  <tr>
+    <td align="center" width="230"><img src="assets/demo/coast_10m.png" width="210"><br><sub>Sentinel-2, 10 m<br>estimated by SSE-U: 10.95 m</sub></td>
+    <td><b>Q:</b> Is there a water area?<br><b>A:</b> yes<br><br><b>Q:</b> Is it a rural or an urban area?<br><b>A:</b> rural</td>
+  </tr>
+  <tr>
+    <td align="center" width="230"><img src="assets/demo/farmland_10m.png" width="210"><br><sub>Sentinel-2, 10 m<br>estimated by SSE-U: 11.83 m</sub></td>
+    <td><b>Q:</b> Describe this image in one sentence.<br><b>A:</b> many pieces of farmlands are together .</td>
+  </tr>
+</table>
+
+Images: RSVQA-HR and RSVQA-LR (CC BY 4.0).
+
+## Method
+
+<p align="center"><img src="assets/pipeline.png" alt="ScaleEarth two-stage training pipeline" width="100%"></p>
 
 - **CS-HLoRA** gates the rank dimensions of one shared LoRA with sigmoid functions of `s`.
   The thresholds are initialised at object / structure / semantic scales and stay trainable.
@@ -47,49 +107,8 @@ rank 11–31  structure   τ = 1   active for GSD ≲ 10 m
 rank 32–63  semantic    τ = 4   always active
 ```
 
-## Model
-
-The official ScaleEarth model is on Hugging Face: 🤗 [ForeverBlue/ScaleEarth](https://huggingface.co/ForeverBlue/ScaleEarth).
-
-```bash
-hf download ForeverBlue/ScaleEarth --local-dir ckpt
-python -m scaleearth.infer --base_model ckpt --adapter ckpt/adapter \
-    --image scene.png --question "How many buildings are visible?"
-```
-
-## Results
-
-Accuracy (%) reported in the [paper](https://arxiv.org/abs/2605.07562).
-
-**XLRS-Bench**, 13 VQA sub-tasks
-
-| Model | Average |
-|:---|:---:|
-| Qwen3-VL-8B | 50.0 |
-| GeoLLaVA-8K | 51.5 |
-| GeoEyes | 54.2 |
-| ScaleEarth (4-bit) | 57.4 |
-| **ScaleEarth** | **59.4** |
-
-| OC | RC | OLUC | RLUC | OCC | OCL | OMS | OSR | AD | ECR | RP | RCCD | CCR |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 42.8 | 54.3 | 46.0 | 81.9 | 57.3 | 55.2 | 68.7 | 40.9 | 77.3 | 83.4 | 58.8 | 52.9 | 52.7 |
-
-**OmniEarth-Bench**, multiple choice, mean over seven spheres
-
-| Model | Average |
-|:---|:---:|
-| Qwen3-VL-8B | 24.31 |
-| Stage 1 only | 29.73 |
-| Stage 1 + standard LoRA | 31.98 |
-| Stage 1 + bucketed MoE-LoRA | 37.89 |
-| **ScaleEarth** | **40.71** |
-
-| Cross-sphere | Atmosphere | Lithosphere | Oceansphere | Cryosphere | Biosphere | Human-activity |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 47.2 | 38.5 | 45.3 | 34.8 | 40.8 | 39.4 | 38.95 |
-
-## How it works
+<details>
+<summary><b>How one forward pass works</b></summary>
 
 Training optimises `L = L_VLM(s_eff) + λ_gsd · L_nll` with the backbone frozen. Everything happens
 in one forward pass:
@@ -113,19 +132,54 @@ in one forward pass:
 `BalancedScaleSampler` window with at least 25% exact-GSD samples and at least two GSD tiers,
 and one epoch draws every sample of the corpus.
 
-## Installation
+</details>
 
-```bash
-git clone https://github.com/deep-efficiency-ntu/ScaleEarth.git && cd ScaleEarth
-conda create -n scaleearth python=3.11 && conda activate scaleearth
-pip install torch torchvision            # pick the wheel that matches your CUDA
-pip install -r requirements.txt && pip install -e . --no-deps
-```
+## Results
 
-Requires `transformers >= 4.57` (Qwen3-VL support). `flash-attn` is optional; without it the
-model uses PyTorch SDPA attention.
+Accuracy (%) reported in the [paper](https://arxiv.org/abs/2605.07562).
+
+**XLRS-Bench.** Perception: OC to OSR; reasoning: AD to CCR.
+
+| Model | OC | RC | OLUC | RLUC | OCC | OCL | OMS | OSR | AD | ECR | RP | RCCD | CCR | Avg. |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| GeoChat | 16.7 | 29.0 | 2.0 | 23.0 | 21.1 | 16.8 | 35.0 | 24.2 | 33.0 | 43.0 | 10.0 | – | 21.0 | 22.9 |
+| GeoLLaVA-8K | 26.7 | 38.0 | 49.0 | 69.0 | 41.6 | 31.6 | 65.0 | 35.0 | 67.0 | 78.0 | 66.0 | 50.0 | 52.0 | 51.5 |
+| GeoEyes | 38.3 | 40.0 | 24.0 | 73.5 | 59.5 | 66.1 | 68.3 | 32.2 | 77.0 | 80.0 | 56.0 | 40.0 | 50.0 | 54.2 |
+| Claude 3.7 Sonnet | 27.6 | 22.7 | 17.4 | 68.4 | 30.5 | 29.9 | 63.6 | 27.6 | 64.8 | 78.4 | 34.5 | 27.8 | 32.6 | 40.5 |
+| GPT-5.2 | 30.0 | 37.0 | 17.0 | 70.5 | 43.0 | 41.4 | 68.3 | 34.0 | 74.0 | 76.0 | 52.0 | 36.7 | 38.0 | 47.5 |
+| InternVL3-78B | 23.3 | 49.0 | 33.0 | 74.0 | 42.5 | 37.4 | 66.7 | 30.0 | 76.0 | 81.0 | 40.0 | 45.0 | 42.0 | 49.2 |
+| Qwen3-VL-8B | 21.7 | 50.0 | 26.0 | 81.5 | 46.6 | 43.1 | 66.7 | 30.4 | 74.0 | 79.0 | 37.0 | 43.3 | 51.0 | 50.0 |
+| Qwen3-VL-235B-A22B | 61.7 | 82.5 | 38.6 | 36.7 | 44.0 | 39.0 | 38.9 | 49.0 | 73.0 | 82.0 | 37.8 | 33.3 | 48.0 | 51.1 |
+| ScaleEarth (4-bit) | 41.7 | 52.3 | 44.8 | 78.6 | 56.2 | 53.4 | 66.1 | 39.7 | 75.2 | 81.6 | 57.3 | 49.1 | 50.2 | 57.4 |
+| **ScaleEarth** | 42.8 | 54.3 | 46.0 | 81.9 | 57.3 | 55.2 | 68.7 | 40.9 | 77.3 | 83.4 | 58.8 | 52.9 | 52.7 | **59.4** |
+
+**OmniEarth-Bench**, multiple choice, seven spheres.
+
+| Model | Cross. | Atmo. | Litho. | Ocean. | Cryo. | Bio. | Human. | Avg. |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Claude 3.7 Sonnet | 30.68 | 24.72 | 28.15 | 23.12 | 54.46 | 31.21 | 11.18 | 29.07 |
+| Gemini 2.0 | 16.93 | 20.83 | 38.94 | 16.94 | 58.52 | 20.83 | 23.74 | 28.10 |
+| InternVL3-72B | 19.19 | 33.98 | 23.39 | 20.22 | 74.56 | 31.99 | 29.46 | 33.26 |
+| LLaVA-OneVision-7B | 19.26 | 33.69 | 28.72 | 24.54 | 46.40 | 37.31 | 30.62 | 31.51 |
+| Qwen3-VL-8B (backbone) | 18.42 | 21.55 | 26.31 | 19.74 | 43.18 | 22.06 | 18.93 | 24.31 |
+| Stage 1 only | 28.74 | 26.91 | 32.40 | 24.06 | 41.55 | 28.83 | 25.62 | 29.73 |
+| Stage 1 + standard LoRA | 33.51 | 29.40 | 35.18 | 26.74 | 39.62 | 30.97 | 28.45 | 31.98 |
+| Stage 1 + GSD as text prompt | 34.25 | 30.18 | 36.04 | 27.30 | 39.81 | 31.55 | 29.07 | 32.60 |
+| Stage 1 + LoRAMoE | 36.71 | 31.94 | 38.45 | 28.83 | 39.94 | 33.76 | 31.18 | 34.40 |
+| Stage 1 + MoLE | 37.85 | 32.40 | 39.21 | 29.62 | 40.07 | 34.51 | 32.30 | 35.14 |
+| Stage 1 + bucketed MoE-LoRA | 42.13 | 35.86 | 41.95 | 32.40 | 40.32 | 37.18 | 35.42 | 37.89 |
+| **ScaleEarth** | 47.20 | 38.50 | 45.30 | 34.80 | 40.80 | 39.40 | 38.95 | **40.71** |
+
+<details>
+<summary><b>A qualitative example from the paper (GSD 0.4 m)</b></summary>
+
+<p align="center"><img src="assets/qualitative_0.4m.png" alt="Qualitative comparison at GSD 0.4 m" width="80%"></p>
+
+</details>
 
 ## Data
+
+<p align="center"><img src="assets/geoscale_vqa.png" alt="GeoScale-VQA at a glance" width="75%"></p>
 
 GeoScale-VQA is on Hugging Face: 🤗 [ForeverBlue/GeoScale-VQA](https://huggingface.co/datasets/ForeverBlue/GeoScale-VQA),
 all annotation files. The images are downloaded from their original releases (table on the dataset page;
@@ -223,6 +277,9 @@ both the adapters and SSE-U, cosine schedule with 5% warm-up, weight decay 1e-3,
 `per_device_train_batch_size × gradient_accumulation_steps × num_gpus` and is 256 in the paper
 (1 × 16 × 16 GPUs); the config ships `1 × 64` for 4 GPUs, which gives 5,820 optimizer steps.
 
+<details>
+<summary><b>Things worth knowing, speed-ups, and the one option beyond the paper</b></summary>
+
 Things worth knowing:
 
 - **Every sample is drawn.** One epoch of the `BalancedScaleSampler` covers the whole corpus; a
@@ -255,6 +312,8 @@ One option goes beyond the paper and is on in the shipped config:
   exact-GSD samples enter `L_nll`. Here a sample annotated with `[lo, hi]` also supervises SSE-U
   through `−log(Φ((hi−μ)/σ) − Φ((lo−μ)/σ))`, the probability the predicted Gaussian puts on the
   interval. Set it to `0` for the exact loss of the paper.
+
+</details>
 
 ### Slurm
 
@@ -305,6 +364,8 @@ scaleearth/
   data/                  GSD schema, dataset, collator, BalancedScaleSampler
   train.py               Stage-2 trainer (HF Trainer, single GPU or DDP)
   infer.py               scale-conditioned decoding and the GSD sweep
+examples/demo.py         the demo above
+docs/TUTORIAL.md         step-by-step tutorial
 tools/                   dataset converters, image-size indexer and the data checker
 configs/                 training recipe, dataset config, annotation checksums
 scripts/slurm/           cluster workflow and RUNBOOK.md
@@ -333,6 +394,11 @@ scripts behind the paper's figures.
   year    = {2026}
 }
 ```
+
+## Contact
+
+Questions and feedback: Yanlong Chen, [yanlong.chen@ntu.edu.sg](mailto:yanlong.chen@ntu.edu.sg), or open an
+[issue](https://github.com/deep-efficiency-ntu/ScaleEarth/issues).
 
 ## Acknowledgements and licences
 
