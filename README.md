@@ -33,7 +33,7 @@
   <a href="#contact">Contact</a>
 </p>
 
-<p align="center"><img src="assets/paradigms.png" alt="Three ways to handle resolution in remote sensing VLMs" width="100%"></p>
+<p align="center"><a href="assets/figures/fig1.pdf"><img src="assets/figures/fig1.png" alt="Three paradigms for handling resolution in remote sensing VLMs" width="100%"></a></p>
 
 Remote sensing imagery spans ground sampling distances (GSD) from centimetres to tens of metres. A general VLM ignores
 the GSD, and writing it into the prompt changes no parameter. **ScaleEarth** conditions a single LoRA on the continuous
@@ -105,7 +105,7 @@ Images: RSVQA-HR and RSVQA-LR (CC BY 4.0); XLRS-Bench, shown as thumbnails of th
 
 ## Method
 
-<p align="center"><img src="assets/pipeline.png" alt="ScaleEarth two-stage training pipeline" width="100%"></p>
+<p align="center"><a href="assets/figures/model.pdf"><img src="assets/figures/model.png" alt="ScaleEarth two-stage training pipeline" width="100%"></a></p>
 
 - **CS-HLoRA** gates the rank dimensions of one shared LoRA with sigmoid functions of `s`.
   The thresholds are initialised at object / structure / semantic scales and stay trainable.
@@ -119,6 +119,8 @@ rank 0–10   object      τ = 0   active for GSD ≲ 1 m
 rank 11–31  structure   τ = 1   active for GSD ≲ 10 m
 rank 32–63  semantic    τ = 4   always active
 ```
+
+<p align="center"><a href="assets/figures/fig4.pdf"><img src="assets/figures/fig4.png" alt="CS-HLoRA gating: the gates h(s) and the active ranks at 0.1 m and at 20 m" width="100%"></a></p>
 
 <details>
 <summary><b>How one forward pass works</b></summary>
@@ -192,7 +194,11 @@ Accuracy (%) reported in the [paper](https://arxiv.org/abs/2605.07562).
 
 ## Data
 
-<p align="center"><img src="assets/geoscale_vqa.png" alt="GeoScale-VQA at a glance" width="75%"></p>
+<p align="center"><a href="assets/figures/fig2.pdf"><img src="assets/figures/fig2.png" alt="GeoScale-VQA at a glance" width="75%"></a></p>
+
+<p align="center"><a href="assets/figures/fig3.pdf"><img src="assets/figures/fig3.png" alt="GeoScale-VQA construction pipeline" width="100%"></a></p>
+
+<p align="center"><sub>Top: the corpus at a glance. Bottom: how it is built. Click a figure for the PDF.</sub></p>
 
 GeoScale-VQA is on Hugging Face: 🤗 [ForeverBlue/GeoScale-VQA](https://huggingface.co/datasets/ForeverBlue/GeoScale-VQA),
 all annotation files. The images are downloaded from their original releases (table on the dataset page;
@@ -292,6 +298,8 @@ both the adapters and SSE-U, cosine schedule with 5% warm-up, weight decay 1e-3,
 
 <details>
 <summary><b>Things worth knowing, speed-ups, and the one option beyond the paper</b></summary>
+
+<p align="center"><a href="assets/figures/fig_optimization.pdf"><img src="assets/figures/fig_optimization.png" alt="Stage-2 learning-rate schedule, gradient norm and GSD loss weight" width="85%"></a></p>
 
 Things worth knowing:
 
