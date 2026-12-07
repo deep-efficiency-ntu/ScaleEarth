@@ -33,7 +33,7 @@
   <a href="#contact">Contact</a>
 </p>
 
-<p align="center"><a href="assets/figures/fig1.pdf"><img src="assets/figures/fig1.png" alt="Three paradigms for handling resolution in remote sensing VLMs" width="100%"></a></p>
+<p align="center"><a href="assets/figures/fig1.pdf"><img src="assets/figures/fig1.svg" alt="Three paradigms for handling resolution in remote sensing VLMs" width="100%"></a></p>
 
 Remote sensing imagery spans ground sampling distances (GSD) from centimetres to tens of metres. A general VLM ignores
 the GSD, and writing it into the prompt changes no parameter. **ScaleEarth** conditions a single LoRA on the continuous
@@ -105,7 +105,7 @@ Images: RSVQA-HR and RSVQA-LR (CC BY 4.0); XLRS-Bench, shown as thumbnails of th
 
 ## Method
 
-<p align="center"><a href="assets/figures/model.pdf"><img src="assets/figures/model.png" alt="ScaleEarth two-stage training pipeline" width="100%"></a></p>
+<p align="center"><a href="assets/figures/model.pdf"><img src="assets/figures/model.svg" alt="ScaleEarth two-stage training pipeline" width="100%"></a></p>
 
 - **CS-HLoRA** gates the rank dimensions of one shared LoRA with sigmoid functions of `s`.
   The thresholds are initialised at object / structure / semantic scales and stay trainable.
@@ -120,7 +120,7 @@ rank 11–31  structure   τ = 1   active for GSD ≲ 10 m
 rank 32–63  semantic    τ = 4   always active
 ```
 
-<p align="center"><a href="assets/figures/fig4.pdf"><img src="assets/figures/fig4.png" alt="CS-HLoRA gating: the gates h(s) and the active ranks at 0.1 m and at 20 m" width="100%"></a></p>
+<p align="center"><a href="assets/figures/fig4.pdf"><img src="assets/figures/fig4.svg" alt="CS-HLoRA gating: the gates h(s) and the active ranks at 0.1 m and at 20 m" width="100%"></a></p>
 
 <details>
 <summary><b>How one forward pass works</b></summary>
@@ -275,6 +275,10 @@ Expected image layout under the `data_path` of the dataset config:
 
 ## Training
 
+<p align="center"><a href="assets/figures/fig_overview.pdf"><img src="assets/figures/fig_overview.svg" alt="Stage-2 joint training of CS-HLoRA and SSE-U: objective, losses, gates, calibration and per-module alpha" width="100%"></a></p>
+
+<p align="center"><sub>Stage-2 joint training of CS-HLoRA and SSE-U (figure from the paper).</sub></p>
+
 Set `base_model`, `dataset_config` and `output_dir` in
 [`configs/stage2_geoscale.yaml`](configs/stage2_geoscale.yaml), or pass them on the command line
 (the command line overrides the YAML):
@@ -299,7 +303,7 @@ both the adapters and SSE-U, cosine schedule with 5% warm-up, weight decay 1e-3,
 <details>
 <summary><b>Things worth knowing, speed-ups, and the one option beyond the paper</b></summary>
 
-<p align="center"><a href="assets/figures/fig_optimization.pdf"><img src="assets/figures/fig_optimization.png" alt="Stage-2 learning-rate schedule, gradient norm and GSD loss weight" width="85%"></a></p>
+<p align="center"><a href="assets/figures/fig_optimization.pdf"><img src="assets/figures/fig_optimization.svg" alt="Stage-2 learning-rate schedule, gradient norm and GSD loss weight" width="85%"></a></p>
 
 Things worth knowing:
 
