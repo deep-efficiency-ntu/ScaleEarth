@@ -88,7 +88,20 @@ No GSD is given; each caption shows the estimate of SSE-U next to the GSD of the
   </tr>
 </table>
 
-Images: RSVQA-HR and RSVQA-LR (CC BY 4.0).
+**Ultra-high resolution.** Two questions of XLRS-Bench on images the model did not see in training; the chosen option is in bold.
+
+<table>
+  <tr>
+    <td align="center" width="330"><img src="assets/demo/uhr_harbour.jpg" width="310"><br><sub>Aerial image · 7,360 × 4,912 px<br>estimated by SSE-U: 0.12 m</sub></td>
+    <td><b>Q:</b> How many boats are there in the entire picture?<br>(A) 3<br>(B) 5<br>(C) 4<br><b>(D) 7</b><br><br><b>A:</b> D</td>
+  </tr>
+  <tr>
+    <td align="center" width="330"><img src="assets/demo/uhr_countryside.jpg" width="310"><br><sub>Aerial image, 0.5 m · 10,000 × 10,000 px<br>estimated by SSE-U: 0.51 m</sub></td>
+    <td><b>Q:</b> Select the type of land marked with a red circle in the image.<br>(A) Stadium<br>(B) Ground Transportation Station<br><b>(C) Parking Lot or Garage</b><br>(D) Airport<br><br><b>A:</b> C</td>
+  </tr>
+</table>
+
+Images: RSVQA-HR and RSVQA-LR (CC BY 4.0); XLRS-Bench, shown as thumbnails of the full-resolution files the model reads.
 
 ## Method
 
