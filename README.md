@@ -1,7 +1,34 @@
-# ScaleEarth
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" alt="ScaleEarth" width="460">
+  </picture>
+</p>
 
-Code for **"One Adapter, Every Resolution: Gated Low-Rank Adaptation for Remote Sensing VLMs"**
-([arXiv:2605.07562](https://arxiv.org/abs/2605.07562)).
+<h2 align="center">One Adapter, Every Resolution</h2>
+<p align="center"><b>Gated Low-Rank Adaptation for Remote Sensing VLMs</b></p>
+
+<p align="center">
+  Song Zhang<sup>*</sup> · <a href="https://github.com/ForeverBlue816">Yanlong Chen</a><sup>*</sup> · Yining Chen · Xiaowei Zhang · Yawei Li<br>
+  <sub><sup>*</sup> Equal contribution</sub>
+</p>
+
+<p align="center">
+  <a href="https://arxiv.org/abs/2605.07562"><img alt="arXiv 2605.07562" src="https://img.shields.io/badge/arXiv-2605.07562-B31B1B?logo=arxiv&logoColor=white"></a>
+  <a href="https://huggingface.co/ForeverBlue/ScaleEarth"><img alt="Model" src="https://img.shields.io/badge/Model-ForeverBlue%2FScaleEarth-2F9BD6?logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/datasets/ForeverBlue/GeoScale-VQA"><img alt="Dataset" src="https://img.shields.io/badge/Dataset-GeoScale--VQA-A5DC69?logo=huggingface&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <a href="#model">Model</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#data">Data</a> ·
+  <a href="#training">Training</a> ·
+  <a href="#inference">Inference</a> ·
+  <a href="#citation">Citation</a>
+</p>
+
+---
 
 Remote sensing imagery spans ground sampling distances (GSD) from centimetres to tens of metres.
 ScaleEarth conditions a single LoRA on the continuous scalar `s = log10(GSD)` instead of ignoring
@@ -9,7 +36,7 @@ GSD or pasting it into the prompt:
 
 - **CS-HLoRA** gates the rank dimensions of one shared LoRA with sigmoid functions of `s`.
   The thresholds are initialised at object / structure / semantic scales and stay trainable.
-- **SSE-U** is a heteroscedastic head on frozen ViT features that estimates `s` with a calibrated
+- **SSE-U** is a heteroscedastic head on ViT features that estimates `s` with a calibrated
   uncertainty, so the model also works when the image has no GSD metadata.
 
 ```
@@ -20,9 +47,47 @@ rank 11–31  structure   τ = 1   active for GSD ≲ 10 m
 rank 32–63  semantic    τ = 4   always active
 ```
 
-This repository contains the Stage-2 training code (CS-HLoRA + SSE-U on a frozen Qwen3-VL
-backbone, bf16), scale-conditioned inference, and the converters that build the public part of
-the GeoScale-VQA training corpus.
+## Model
+
+The official ScaleEarth model is on Hugging Face: 🤗 [ForeverBlue/ScaleEarth](https://huggingface.co/ForeverBlue/ScaleEarth).
+
+```bash
+hf download ForeverBlue/ScaleEarth --local-dir ckpt
+python -m scaleearth.infer --base_model ckpt --adapter ckpt/adapter \
+    --image scene.png --question "How many buildings are visible?"
+```
+
+## Results
+
+Accuracy (%) reported in the [paper](https://arxiv.org/abs/2605.07562).
+
+**XLRS-Bench**, 13 VQA sub-tasks
+
+| Model | Average |
+|:---|:---:|
+| Qwen3-VL-8B | 50.0 |
+| GeoLLaVA-8K | 51.5 |
+| GeoEyes | 54.2 |
+| ScaleEarth (4-bit) | 57.4 |
+| **ScaleEarth** | **59.4** |
+
+| OC | RC | OLUC | RLUC | OCC | OCL | OMS | OSR | AD | ECR | RP | RCCD | CCR |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 42.8 | 54.3 | 46.0 | 81.9 | 57.3 | 55.2 | 68.7 | 40.9 | 77.3 | 83.4 | 58.8 | 52.9 | 52.7 |
+
+**OmniEarth-Bench**, multiple choice, mean over seven spheres
+
+| Model | Average |
+|:---|:---:|
+| Qwen3-VL-8B | 24.31 |
+| Stage 1 only | 29.73 |
+| Stage 1 + standard LoRA | 31.98 |
+| Stage 1 + bucketed MoE-LoRA | 37.89 |
+| **ScaleEarth** | **40.71** |
+
+| Cross-sphere | Atmosphere | Lithosphere | Oceansphere | Cryosphere | Biosphere | Human-activity |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 47.2 | 38.5 | 45.3 | 34.8 | 40.8 | 39.4 | 38.95 |
 
 ## How it works
 
@@ -51,7 +116,7 @@ and one epoch draws every sample of the corpus.
 ## Installation
 
 ```bash
-git clone https://github.com/ForeverBlue816/ScaleEarth.git && cd ScaleEarth
+git clone https://github.com/deep-efficiency-ntu/ScaleEarth.git && cd ScaleEarth
 conda create -n scaleearth python=3.11 && conda activate scaleearth
 pip install torch torchvision            # pick the wheel that matches your CUDA
 pip install -r requirements.txt && pip install -e . --no-deps
@@ -61,6 +126,14 @@ Requires `transformers >= 4.57` (Qwen3-VL support). `flash-attn` is optional; wi
 model uses PyTorch SDPA attention.
 
 ## Data
+
+GeoScale-VQA is on Hugging Face: 🤗 [ForeverBlue/GeoScale-VQA](https://huggingface.co/datasets/ForeverBlue/GeoScale-VQA),
+all annotation files. The images are downloaded from their original releases (table on the dataset page;
+`scripts/slurm/download_assets.sh` fetches and lays them out).
+
+```bash
+hf download ForeverBlue/GeoScale-VQA --repo-type dataset --local-dir data/annotations
+```
 
 Every sample is one LLaVA-style conversation with a `gsd` field in metres per pixel:
 
@@ -244,10 +317,10 @@ pip install pytest && pytest tests -q
 
 ## Status
 
-Released here: Stage-2 training and inference in bf16, and the converters for the public
-sources. Not included yet: the Stage-1 full-parameter SFT script (it is a standard Qwen3-VL
+Released: the official model, the GeoScale-VQA annotations, Stage-2 training and inference in bf16,
+and the converters for the public sources. Not included yet: the Stage-1 full-parameter SFT script (it is a standard Qwen3-VL
 fine-tune on RS-GPT4V; see App. C.1 of the paper for the recipe), the 4-bit QLoRA variant, the
-generation pipeline and annotation files of MtSCCD-VQA and PatternNet-VQA, and the analysis
+generation pipeline of MtSCCD-VQA and PatternNet-VQA, and the analysis
 scripts behind the paper's figures.
 
 ## Citation

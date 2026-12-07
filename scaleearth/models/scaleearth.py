@@ -47,6 +47,7 @@ IGNORE_INDEX = -100
 
 ADAPTER_FILE = "cshlora_adapters.safetensors"
 SSE_FILE = "sse_u.safetensors"
+VIT_FILE = "vit.safetensors"
 CONFIG_FILE = "scaleearth_config.json"
 
 # Which branch produced the effective scale of a sample.
@@ -500,7 +501,9 @@ class ScaleEarthModel(nn.Module):
         lo, hi = _as_lo_hi(gsd, batch)
         ctx = self._begin(batch, inputs["input_ids"].device, lo, hi, image_counts)
         try:
-            out = self.base.generate(**inputs)
+            device_type = inputs["input_ids"].device.type
+            with torch.autocast(device_type, dtype=torch.bfloat16, enabled=getattr(self, "vit_float32", False)):
+                out = self.base.generate(**inputs)
         finally:
             self._end()
             self.gate_state.s = None
@@ -537,6 +540,15 @@ class ScaleEarthModel(nn.Module):
     def load_adapter(self, adapter_dir: str) -> None:
         load_cshlora_state_dict(self.base, _load_tensors(adapter_dir, ADAPTER_FILE, "cshlora_adapters.bin"))
         self.load_sse(adapter_dir)
+        if os.path.exists(os.path.join(adapter_dir, VIT_FILE)):
+            self.load_vit(adapter_dir)
+
+    def load_vit(self, adapter_dir: str) -> None:
+        """Vision-tower weights shipped with a checkpoint whose ViT was tuned.
+        They are held in float32 and run under bf16 autocast, as in training."""
+        self.visual.float()
+        self.visual.load_state_dict(load_file(os.path.join(adapter_dir, VIT_FILE)), strict=True)
+        self.vit_float32 = True
 
     def load_sse(self, adapter_dir: str) -> None:
         """Warm-start only the SSE-U head (e.g. when the earlier adapter has
