@@ -6,7 +6,7 @@
 </p>
 
 <h2 align="center">One Adapter, Every Resolution</h2>
-<p align="center"><b>Gated Low-Rank Adaptation for Remote Sensing VLMs</b></p>
+<p align="center"><b>GSD-Conditioned Hierarchical Low-Rank Adaptation for Remote Sensing VLMs</b></p>
 
 <p align="center">
   Song Zhang<sup>*</sup> · <a href="https://github.com/ForeverBlue816">Yanlong Chen</a><sup>*†</sup> · Yining Chen · Xiaowei Zhang · Yawei Li<sup>†</sup><br>
@@ -413,7 +413,7 @@ scripts behind the paper's figures.
 
 ```bibtex
 @article{zhang2026scaleearth,
-  title   = {One Adapter, Every Resolution: Gated Low-Rank Adaptation for Remote Sensing VLMs},
+  title   = {One Adapter, Every Resolution: GSD-Conditioned Hierarchical Low-Rank Adaptation for Remote Sensing VLMs},
   author  = {Zhang, Song and Chen, Yanlong and Chen, Yining and Zhang, Xiaowei and Li, Yawei},
   journal = {arXiv preprint arXiv:2605.07562},
   year    = {2026}
