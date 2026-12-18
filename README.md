@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://iclr.cc/Conferences/2027"><img alt="ICLR 2027 Accepted" src="https://img.shields.io/badge/ICLR_2027-Accepted-16834A?labelColor=253858"></a>
+  <a href="https://openreview.net/forum?id=Tq9jZdZ0rt" title="View ScaleEarth on OpenReview"><img alt="ICLR 2027 Accepted" src="https://img.shields.io/badge/ICLR_2027-Accepted-16834A?labelColor=253858"></a>
   <a href="https://arxiv.org/abs/2605.07562"><img alt="arXiv 2605.07562" src="https://img.shields.io/badge/arXiv-2605.07562-B31B1B?logo=arxiv&logoColor=white"></a>
   <a href="https://huggingface.co/ForeverBlue/ScaleEarth"><img alt="Model · ForeverBlue/ScaleEarth" title="ForeverBlue/ScaleEarth" src="https://img.shields.io/badge/Model-ScaleEarth-2F9BD6?logo=huggingface&logoColor=white"></a>
   <a href="https://huggingface.co/datasets/ForeverBlue/GeoScale-VQA"><img alt="Dataset" src="https://img.shields.io/badge/Dataset-GeoScale--VQA-A5DC69?logo=huggingface&logoColor=white"></a>
@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  🎉 <b>News</b> (Dec 17, 2026) &nbsp;·&nbsp; ScaleEarth has been accepted to <b>ICLR 2027</b>!
+  🎉 <b>News</b> (Dec 17, 2026) &nbsp;·&nbsp; ScaleEarth has been accepted to <b><a href="https://openreview.net/forum?id=Tq9jZdZ0rt">ICLR 2027</a></b>!
 </p>
 
 <p align="center"><a href="assets/figures/fig1.pdf"><img src="assets/figures/fig1.svg" alt="Three paradigms for handling resolution in remote sensing VLMs" width="100%"></a></p>
