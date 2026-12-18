@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h2 align="center">[ICLR 27] One Adapter, Every Resolution</h2>
+<h2 align="center">One Adapter, Every Resolution</h2>
 <p align="center"><b>GSD-Conditioned Hierarchical Low-Rank Adaptation for Remote Sensing VLMs</b></p>
 
 <p align="center">
