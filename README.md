@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h2 align="center">One Adapter, Every Resolution</h2>
+<h2 align="center">【ICLR 27】 One Adapter, Every Resolution</h2>
 <p align="center"><b>GSD-Conditioned Hierarchical Low-Rank Adaptation for Remote Sensing VLMs</b></p>
 
 <p align="center">
@@ -31,6 +31,10 @@
   <a href="#training">Training</a> ·
   <a href="#citation">Citation</a> ·
   <a href="#contact">Contact</a>
+</p>
+
+<p align="center">
+  🎉 <b>News</b> (Dec 17, 2026) &nbsp;·&nbsp; ScaleEarth has been accepted to <b>ICLR 2027</b>!
 </p>
 
 <p align="center"><a href="assets/figures/fig1.pdf"><img src="assets/figures/fig1.svg" alt="Three paradigms for handling resolution in remote sensing VLMs" width="100%"></a></p>
