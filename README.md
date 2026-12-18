@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h2 align="center">【ICLR 27】 One Adapter, Every Resolution</h2>
+<h2 align="center">[ICLR 27] One Adapter, Every Resolution</h2>
 <p align="center"><b>GSD-Conditioned Hierarchical Low-Rank Adaptation for Remote Sensing VLMs</b></p>
 
 <p align="center">
@@ -14,8 +14,9 @@
 </p>
 
 <p align="center">
+  <a href="https://iclr.cc/Conferences/2027"><img alt="ICLR 2027 Accepted" src="https://img.shields.io/badge/ICLR_2027-Accepted-16834A?labelColor=253858"></a>
   <a href="https://arxiv.org/abs/2605.07562"><img alt="arXiv 2605.07562" src="https://img.shields.io/badge/arXiv-2605.07562-B31B1B?logo=arxiv&logoColor=white"></a>
-  <a href="https://huggingface.co/ForeverBlue/ScaleEarth"><img alt="Model" src="https://img.shields.io/badge/Model-ForeverBlue%2FScaleEarth-2F9BD6?logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/ForeverBlue/ScaleEarth"><img alt="Model · ForeverBlue/ScaleEarth" title="ForeverBlue/ScaleEarth" src="https://img.shields.io/badge/Model-ScaleEarth-2F9BD6?logo=huggingface&logoColor=white"></a>
   <a href="https://huggingface.co/datasets/ForeverBlue/GeoScale-VQA"><img alt="Dataset" src="https://img.shields.io/badge/Dataset-GeoScale--VQA-A5DC69?logo=huggingface&logoColor=white"></a>
   <a href="https://huggingface.co/collections/ForeverBlue/scaleearth-6b1634db069e2e5599b3142c"><img alt="Collection" src="https://img.shields.io/badge/Collection-ScaleEarth-FFD21E?logo=huggingface&logoColor=white"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/License-MIT-lightgrey"></a>
